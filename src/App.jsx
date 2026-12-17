@@ -9,6 +9,7 @@ import {
   Award,
   Sliders,
   Heart,
+  X,
 } from 'lucide-react';
 import { mockGames, mockNews } from './data/mockData';
 import FinishedBinder from './components/FinishedBinder';
@@ -38,6 +39,21 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGame, setSelectedGame] = useState(null);
 
+  // Normalize search query for case-insensitive matching
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  // Filter games live across title, platform, and genre
+  const filteredGames = normalizedQuery
+    ? games.filter((game) => {
+        const titleMatch = game.title.toLowerCase().includes(normalizedQuery);
+        const platformMatch = game.platform?.toLowerCase().includes(normalizedQuery);
+        const genreMatch = game.genre?.toLowerCase().includes(normalizedQuery);
+
+        return titleMatch || platformMatch || genreMatch;
+      })
+    : games;
+
+  // Sidebar badge counts use the full games array so they stay accurate while searching
   const completedCount = games.filter((g) => g.status === 'completed').length;
   const backlogCount = games.filter((g) => g.status === 'backlog').length;
   const wishlistCount = games.filter((g) => g.status === 'wishlist').length;
@@ -129,8 +145,18 @@ export default function App() {
               placeholder="Search your backlog, binder, or wishlist..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-gray-900 text-sm pl-10 pr-4 py-2 rounded-lg border border-gray-800 focus:outline-none focus:border-accentCyan"
+              className="w-full bg-gray-900 text-sm pl-10 pr-9 py-2 rounded-lg border border-gray-800 focus:outline-none focus:border-accentCyan"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute right-3 top-2.5 text-gray-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           <div className="flex items-center gap-4">
@@ -149,11 +175,11 @@ export default function App() {
 
         {/* Active View */}
         {activeTab === 'binder' ? (
-          <FinishedBinder games={games} onSelectGame={setSelectedGame} />
+          <FinishedBinder games={filteredGames} onSelectGame={setSelectedGame} />
         ) : activeTab === 'playing' || activeTab === 'backlog' ? (
           <PlayingAndBacklog
             mode={activeTab}
-            games={games}
+            games={filteredGames}
             onSelectGame={setSelectedGame}
           />
         ) : (
@@ -163,8 +189,8 @@ export default function App() {
             </p>
             <h2 className="text-2xl font-extrabold text-white mt-1 capitalize">{activeTab}</h2>
             <p className="text-sm text-gray-400 mt-2">
-              Loaded {games.length} games and {mockNews.length} news items. Next up, we will
-              populate each view with interactive cards and features.
+              Showing {filteredGames.length} of {games.length} games and {mockNews.length} news
+              items.
             </p>
           </section>
         )}
