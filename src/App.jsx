@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { mockGames, mockNews } from './data/mockData';
+import Dashboard from './components/Dashboard';
 import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
 import PlayingAndBacklog from './components/PlayingAndBacklog';
@@ -174,7 +175,14 @@ export default function App() {
         </header>
 
         {/* Active View */}
-        {activeTab === 'binder' ? (
+        {activeTab === 'dashboard' ? (
+          <Dashboard
+            games={filteredGames}
+            news={mockNews}
+            onSelectGame={setSelectedGame}
+            onNavigate={setActiveTab}
+          />
+        ) : activeTab === 'binder' ? (
           <FinishedBinder games={filteredGames} onSelectGame={setSelectedGame} />
         ) : activeTab === 'playing' || activeTab === 'backlog' ? (
           <PlayingAndBacklog
