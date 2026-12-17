@@ -13,6 +13,7 @@ import {
 import { mockGames, mockNews } from './data/mockData';
 import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
+import PlayingAndBacklog from './components/PlayingAndBacklog';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
@@ -149,6 +150,12 @@ export default function App() {
         {/* Active View */}
         {activeTab === 'binder' ? (
           <FinishedBinder games={games} onSelectGame={setSelectedGame} />
+        ) : activeTab === 'playing' || activeTab === 'backlog' ? (
+          <PlayingAndBacklog
+            mode={activeTab}
+            games={games}
+            onSelectGame={setSelectedGame}
+          />
         ) : (
           <section className="bg-cardBg rounded-xl p-6 border border-gray-800">
             <p className="text-xs uppercase tracking-wider text-accentCyan font-semibold">
