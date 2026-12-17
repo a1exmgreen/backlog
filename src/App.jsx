@@ -16,6 +16,7 @@ import Dashboard from './components/Dashboard';
 import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
 import PlayingAndBacklog from './components/PlayingAndBacklog';
+import Wishlist from './components/Wishlist';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
@@ -190,6 +191,8 @@ export default function App() {
             games={filteredGames}
             onSelectGame={setSelectedGame}
           />
+        ) : activeTab === 'wishlist' ? (
+          <Wishlist games={filteredGames} onSelectGame={setSelectedGame} />
         ) : (
           <section className="bg-cardBg rounded-xl p-6 border border-gray-800">
             <p className="text-xs uppercase tracking-wider text-accentCyan font-semibold">
