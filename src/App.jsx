@@ -11,6 +11,8 @@ import {
   Heart,
 } from 'lucide-react';
 import { mockGames, mockNews } from './data/mockData';
+import FinishedBinder from './components/FinishedBinder';
+import GameDetailsModal from './components/GameDetailsModal';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
@@ -33,6 +35,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
   const [games] = useState(mockGames);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedGame, setSelectedGame] = useState(null);
 
   const completedCount = games.filter((g) => g.status === 'completed').length;
   const backlogCount = games.filter((g) => g.status === 'backlog').length;
@@ -143,17 +146,23 @@ export default function App() {
           </div>
         </header>
 
-        {/* Active Section Placeholder */}
-        <section className="bg-cardBg rounded-xl p-6 border border-gray-800">
-          <p className="text-xs uppercase tracking-wider text-accentCyan font-semibold">
-            Active View
-          </p>
-          <h2 className="text-2xl font-extrabold text-white mt-1 capitalize">{activeTab}</h2>
-          <p className="text-sm text-gray-400 mt-2">
-            Loaded {games.length} games and {mockNews.length} news items. Next up, we will populate
-            each view with interactive cards and features.
-          </p>
-        </section>
+        {/* Active View */}
+        {activeTab === 'binder' ? (
+          <FinishedBinder games={games} onSelectGame={setSelectedGame} />
+        ) : (
+          <section className="bg-cardBg rounded-xl p-6 border border-gray-800">
+            <p className="text-xs uppercase tracking-wider text-accentCyan font-semibold">
+              Active View
+            </p>
+            <h2 className="text-2xl font-extrabold text-white mt-1 capitalize">{activeTab}</h2>
+            <p className="text-sm text-gray-400 mt-2">
+              Loaded {games.length} games and {mockNews.length} news items. Next up, we will
+              populate each view with interactive cards and features.
+            </p>
+          </section>
+        )}
+
+        <GameDetailsModal game={selectedGame} onClose={() => setSelectedGame(null)} />
       </main>
     </div>
   );
