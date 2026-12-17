@@ -1,122 +1,160 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import React, { useState } from 'react';
+import {
+  Trophy,
+  BookOpen,
+  Play,
+  Search,
+  Compass,
+  BarChart2,
+  Award,
+  Sliders,
+  Heart,
+} from 'lucide-react';
+import { mockGames, mockNews } from './data/mockData';
 
-function App() {
-  const [count, setCount] = useState(0)
+const NAV_ITEMS = [
+  { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
+  { id: 'binder', label: 'Finished Binder', icon: Trophy, filterStatus: 'completed' },
+  { id: 'playing', label: 'Currently Playing', icon: Play },
+  { id: 'backlog', label: 'Backlog List', icon: Sliders, filterStatus: 'backlog' },
+  { id: 'discover', label: 'Discover & Pick', icon: Compass },
+  { id: 'wishlist', label: 'Wishlist', icon: Heart, filterStatus: 'wishlist' },
+  { id: 'stats', label: 'Stats & Insights', icon: BarChart2 },
+];
+
+const INTEGRATIONS = [
+  { name: 'Steam', count: '84 Games' },
+  { name: 'Xbox', count: '42 Games' },
+  { name: 'TrueAchievements', count: '42,500 TA' },
+  { name: 'HowLongToBeat', count: 'Connected' },
+];
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState('dashboard');
+  const [games] = useState(mockGames);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const completedCount = games.filter((g) => g.status === 'completed').length;
+  const backlogCount = games.filter((g) => g.status === 'backlog').length;
+  const wishlistCount = games.filter((g) => g.status === 'wishlist').length;
+
+  const getCountForTab = (filterStatus) => {
+    if (filterStatus === 'completed') return completedCount;
+    if (filterStatus === 'backlog') return backlogCount;
+    if (filterStatus === 'wishlist') return wishlistCount;
+    return undefined;
+  };
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
+    <div className="flex min-h-screen bg-darkBg text-gray-100">
+      {/* Sidebar */}
+      <aside className="w-64 shrink-0 bg-cardBg border-r border-gray-800 p-5 flex flex-col justify-between">
         <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+          <div className="flex items-center gap-3 mb-8">
+            <div className="p-2 bg-gradient-to-tr from-accentPurple to-accentCyan rounded-lg text-white font-bold text-xl">
+              🎮
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-accentCyan to-accentPurple bg-clip-text text-transparent">
+                Backlog
+              </h1>
+              <span className="text-xs text-gray-400">Game Backlog & Binder</span>
+            </div>
+          </div>
+
+          <nav className="space-y-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const count = getCountForTab(item.filterStatus);
+              const isActive = activeTab === item.id;
+
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-accentPurple/20 text-accentCyan border-l-4 border-accentCyan'
+                      : 'text-gray-400 hover:bg-gray-800/50 hover:text-white'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </div>
+                  {count !== undefined && (
+                    <span className="text-xs bg-gray-800 px-2 py-0.5 rounded-full text-gray-300">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Integrations */}
+        <div className="border-t border-gray-800 pt-5 mt-8 space-y-3">
+          <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+            Integrations
+          </h3>
+          <div className="space-y-2">
+            {INTEGRATIONS.map((int) => (
+              <div
+                key={int.name}
+                className="flex items-center justify-between p-2 rounded bg-gray-900/50 text-xs"
+              >
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="font-medium text-gray-300">{int.name}</span>
+                </div>
+                <span className="text-[11px] text-gray-500">{int.count}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 p-8 overflow-y-auto">
+        <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pb-4 border-b border-gray-800">
+          <div className="relative w-full max-w-md">
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search your backlog, binder, or wishlist..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full bg-gray-900 text-sm pl-10 pr-4 py-2 rounded-lg border border-gray-800 focus:outline-none focus:border-accentCyan"
+            />
+          </div>
+
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 bg-gray-900 px-3 py-1.5 rounded-lg border border-gray-800 text-sm">
+              <Award className="w-4 h-4 text-accentGold" />
+              <span className="text-gray-300">
+                Rank: <strong className="text-accentGold">Master Collector</strong>
+              </span>
+            </div>
+            <div className="text-right">
+              <div className="text-xs text-gray-400">Completed Games</div>
+              <div className="text-sm font-bold text-accentCyan">{completedCount} / 154 Games</div>
+            </div>
+          </div>
+        </header>
+
+        {/* Active Section Placeholder */}
+        <section className="bg-cardBg rounded-xl p-6 border border-gray-800">
+          <p className="text-xs uppercase tracking-wider text-accentCyan font-semibold">
+            Active View
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          <h2 className="text-2xl font-extrabold text-white mt-1 capitalize">{activeTab}</h2>
+          <p className="text-sm text-gray-400 mt-2">
+            Loaded {games.length} games and {mockNews.length} news items. Next up, we will populate
+            each view with interactive cards and features.
+          </p>
+        </section>
+      </main>
+    </div>
+  );
 }
-
-export default App
