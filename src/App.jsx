@@ -9,9 +9,11 @@ import {
   Award,
   Sliders,
   Heart,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { mockGames, mockNews } from './data/mockData';
+import BacklogWrapped from './components/BacklogWrapped';
 import Dashboard from './components/Dashboard';
 import DiscoverAndPick from './components/DiscoverAndPick';
 import FinishedBinder from './components/FinishedBinder';
@@ -25,6 +27,7 @@ const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
   { id: 'binder', label: 'Finished Binder', icon: Trophy, filterStatus: 'completed' },
   { id: 'ign100', label: 'IGN Top 100', icon: Award },
+  { id: 'wrapped', label: 'Backlog Wrapped', icon: Sparkles },
   { id: 'playing', label: 'Currently Playing', icon: Play },
   { id: 'backlog', label: 'Backlog List', icon: Sliders, filterStatus: 'backlog' },
   { id: 'discover', label: 'Discover & Pick', icon: Compass },
@@ -188,6 +191,8 @@ export default function App() {
           <FinishedBinder games={filteredGames} onSelectGame={setSelectedGame} />
         ) : activeTab === 'ign100' ? (
           <IgnTop100Binder games={games} onSelectGame={setSelectedGame} />
+        ) : activeTab === 'wrapped' ? (
+          <BacklogWrapped games={games} onSelectGame={setSelectedGame} />
         ) : activeTab === 'playing' || activeTab === 'backlog' ? (
           <PlayingAndBacklog
             mode={activeTab}
