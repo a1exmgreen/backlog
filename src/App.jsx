@@ -17,6 +17,7 @@ import DiscoverAndPick from './components/DiscoverAndPick';
 import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
 import PlayingAndBacklog from './components/PlayingAndBacklog';
+import StatsAndInsights from './components/StatsAndInsights';
 import Wishlist from './components/Wishlist';
 
 const NAV_ITEMS = [
@@ -196,6 +197,8 @@ export default function App() {
           <DiscoverAndPick games={filteredGames} onSelectGame={setSelectedGame} />
         ) : activeTab === 'wishlist' ? (
           <Wishlist games={filteredGames} onSelectGame={setSelectedGame} />
+        ) : activeTab === 'stats' ? (
+          <StatsAndInsights games={filteredGames} onSelectGame={setSelectedGame} />
         ) : (
           <section className="bg-cardBg rounded-xl p-6 border border-gray-800">
             <p className="text-xs uppercase tracking-wider text-accentCyan font-semibold">
