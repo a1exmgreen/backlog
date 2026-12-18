@@ -11,6 +11,7 @@ import {
   Heart,
   Sparkles,
   Music,
+  NotebookPen,
   X,
 } from 'lucide-react';
 import { mockGames, mockNews } from './data/mockData';
@@ -20,6 +21,7 @@ import DiscoverAndPick from './components/DiscoverAndPick';
 import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
 import IgnTop100Binder from './components/IgnTop100Binder';
+import JournalAndReviews from './components/JournalAndReviews';
 import PlayingAndBacklog from './components/PlayingAndBacklog';
 import SoundtracksHub from './components/SoundtracksHub';
 import StatsAndInsights from './components/StatsAndInsights';
@@ -31,6 +33,7 @@ const NAV_ITEMS = [
   { id: 'ign100', label: 'IGN Top 100', icon: Award },
   { id: 'wrapped', label: 'Backlog Wrapped', icon: Sparkles },
   { id: 'soundtracks', label: 'Soundtracks', icon: Music },
+  { id: 'journal', label: 'Journal & Reviews', icon: NotebookPen },
   { id: 'playing', label: 'Currently Playing', icon: Play },
   { id: 'backlog', label: 'Backlog List', icon: Sliders, filterStatus: 'backlog' },
   { id: 'discover', label: 'Discover & Pick', icon: Compass },
@@ -198,6 +201,8 @@ export default function App() {
           <BacklogWrapped games={games} onSelectGame={setSelectedGame} />
         ) : activeTab === 'soundtracks' ? (
           <SoundtracksHub games={games} onSelectGame={setSelectedGame} />
+        ) : activeTab === 'journal' ? (
+          <JournalAndReviews games={filteredGames} onSelectGame={setSelectedGame} />
         ) : activeTab === 'playing' || activeTab === 'backlog' ? (
           <PlayingAndBacklog
             mode={activeTab}
