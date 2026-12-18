@@ -16,6 +16,7 @@ import Dashboard from './components/Dashboard';
 import DiscoverAndPick from './components/DiscoverAndPick';
 import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
+import IgnTop100Binder from './components/IgnTop100Binder';
 import PlayingAndBacklog from './components/PlayingAndBacklog';
 import StatsAndInsights from './components/StatsAndInsights';
 import Wishlist from './components/Wishlist';
@@ -23,6 +24,7 @@ import Wishlist from './components/Wishlist';
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
   { id: 'binder', label: 'Finished Binder', icon: Trophy, filterStatus: 'completed' },
+  { id: 'ign100', label: 'IGN Top 100', icon: Award },
   { id: 'playing', label: 'Currently Playing', icon: Play },
   { id: 'backlog', label: 'Backlog List', icon: Sliders, filterStatus: 'backlog' },
   { id: 'discover', label: 'Discover & Pick', icon: Compass },
@@ -43,10 +45,8 @@ export default function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGame, setSelectedGame] = useState(null);
 
-  // Normalize search query for case-insensitive matching
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  // Filter games live across title, platform, and genre
   const filteredGames = normalizedQuery
     ? games.filter((game) => {
         const titleMatch = game.title.toLowerCase().includes(normalizedQuery);
@@ -57,7 +57,6 @@ export default function App() {
       })
     : games;
 
-  // Sidebar badge counts use the full games array so they stay accurate while searching
   const completedCount = games.filter((g) => g.status === 'completed').length;
   const backlogCount = games.filter((g) => g.status === 'backlog').length;
   const wishlistCount = games.filter((g) => g.status === 'wishlist').length;
@@ -187,6 +186,8 @@ export default function App() {
           />
         ) : activeTab === 'binder' ? (
           <FinishedBinder games={filteredGames} onSelectGame={setSelectedGame} />
+        ) : activeTab === 'ign100' ? (
+          <IgnTop100Binder games={games} onSelectGame={setSelectedGame} />
         ) : activeTab === 'playing' || activeTab === 'backlog' ? (
           <PlayingAndBacklog
             mode={activeTab}
