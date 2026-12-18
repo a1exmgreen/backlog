@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { mockGames, mockNews } from './data/mockData';
 import Dashboard from './components/Dashboard';
+import DiscoverAndPick from './components/DiscoverAndPick';
 import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
 import PlayingAndBacklog from './components/PlayingAndBacklog';
@@ -191,6 +192,8 @@ export default function App() {
             games={filteredGames}
             onSelectGame={setSelectedGame}
           />
+        ) : activeTab === 'discover' ? (
+          <DiscoverAndPick games={filteredGames} onSelectGame={setSelectedGame} />
         ) : activeTab === 'wishlist' ? (
           <Wishlist games={filteredGames} onSelectGame={setSelectedGame} />
         ) : (
