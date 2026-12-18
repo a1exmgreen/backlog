@@ -10,6 +10,7 @@ import {
   Sliders,
   Heart,
   Sparkles,
+  Music,
   X,
 } from 'lucide-react';
 import { mockGames, mockNews } from './data/mockData';
@@ -20,6 +21,7 @@ import FinishedBinder from './components/FinishedBinder';
 import GameDetailsModal from './components/GameDetailsModal';
 import IgnTop100Binder from './components/IgnTop100Binder';
 import PlayingAndBacklog from './components/PlayingAndBacklog';
+import SoundtracksHub from './components/SoundtracksHub';
 import StatsAndInsights from './components/StatsAndInsights';
 import Wishlist from './components/Wishlist';
 
@@ -28,6 +30,7 @@ const NAV_ITEMS = [
   { id: 'binder', label: 'Finished Binder', icon: Trophy, filterStatus: 'completed' },
   { id: 'ign100', label: 'IGN Top 100', icon: Award },
   { id: 'wrapped', label: 'Backlog Wrapped', icon: Sparkles },
+  { id: 'soundtracks', label: 'Soundtracks', icon: Music },
   { id: 'playing', label: 'Currently Playing', icon: Play },
   { id: 'backlog', label: 'Backlog List', icon: Sliders, filterStatus: 'backlog' },
   { id: 'discover', label: 'Discover & Pick', icon: Compass },
@@ -193,6 +196,8 @@ export default function App() {
           <IgnTop100Binder games={games} onSelectGame={setSelectedGame} />
         ) : activeTab === 'wrapped' ? (
           <BacklogWrapped games={games} onSelectGame={setSelectedGame} />
+        ) : activeTab === 'soundtracks' ? (
+          <SoundtracksHub games={games} onSelectGame={setSelectedGame} />
         ) : activeTab === 'playing' || activeTab === 'backlog' ? (
           <PlayingAndBacklog
             mode={activeTab}
