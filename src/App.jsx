@@ -30,16 +30,16 @@ import Wishlist from './components/Wishlist';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
-  { id: 'binder', label: 'Finished Binder', icon: Trophy, filterStatus: 'completed' },
-  { id: 'ign100', label: 'IGN Top 100', icon: Award },
-  { id: 'wrapped', label: 'Backlog Wrapped', icon: Sparkles },
-  { id: 'soundtracks', label: 'Soundtracks', icon: Music },
-  { id: 'journal', label: 'Journal & Reviews', icon: NotebookPen },
   { id: 'playing', label: 'Currently Playing', icon: Play },
   { id: 'backlog', label: 'Backlog List', icon: Sliders, filterStatus: 'backlog' },
+  { id: 'binder', label: 'Finished Binder', icon: Trophy, filterStatus: 'completed' },
   { id: 'discover', label: 'Discover & Pick', icon: Compass },
-  { id: 'wishlist', label: 'Wishlist', icon: Heart, filterStatus: 'wishlist' },
   { id: 'stats', label: 'Stats & Insights', icon: BarChart2 },
+  { id: 'wishlist', label: 'Wishlist', icon: Heart, filterStatus: 'wishlist' },
+  { id: 'journal', label: 'Journal & Reviews', icon: NotebookPen },
+  { id: 'wrapped', label: 'Backlog Wrapped', icon: Sparkles },
+  { id: 'ign100', label: 'IGN Top 100', icon: Award },
+  { id: 'soundtracks', label: 'Soundtracks', icon: Music },
 ];
 
 const INTEGRATIONS = [
