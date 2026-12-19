@@ -4,7 +4,6 @@ import path from 'node:path';
 const INPUT_DIR = path.resolve('data-imports');
 const OUTPUT_FILE = path.resolve('src/data/importedGames.js');
 
-// Simple CSV parser that supports quoted values and commas inside quotes
 function parseCsv(text) {
   const rows = [];
   let row = [];
@@ -18,7 +17,7 @@ function parseCsv(text) {
     if (char === '"') {
       if (inQuotes && next === '"') {
         cell += '"';
-        i++; // escaped quote
+        i++;
       } else {
         inQuotes = !inQuotes;
       }
@@ -52,7 +51,6 @@ function parseCsv(text) {
   });
 }
 
-// Helper to grab the first matching column name (case-insensitive)
 function pick(row, candidates) {
   const keys = Object.keys(row);
   for (const candidate of candidates) {
@@ -62,10 +60,14 @@ function pick(row, candidates) {
   return '';
 }
 
-// Infer game status from the CSV filename when no explicit status column exists
 function inferStatusFromFilename(filename) {
   const name = filename.toLowerCase();
-  if (name.includes('complet') || name.includes('finish') || name.includes('beat') || name.includes('done')) {
+  if (
+    name.includes('complet') ||
+    name.includes('finish') ||
+    name.includes('beat') ||
+    name.includes('done')
+  ) {
     return 'completed';
   }
   if (name.includes('playing') || name.includes('current') || name.includes('active')) {
@@ -80,15 +82,34 @@ function inferStatusFromFilename(filename) {
   return 'backlog';
 }
 
-function normalizeStatus(rawStatus, filename) {
+function parseCompletion(rawStatus, filename) {
   const s = String(rawStatus || '').trim().toLowerCase();
-  if (!s) return inferStatusFromFilename(filename);
-  if (s.includes('complet') || s.includes('finish') || s.includes('beat') || s === 'done') return 'completed';
-  if (s.includes('play') || s.includes('progress')) return 'playing';
-  if (s.includes('hold') || s.includes('pause')) return 'on hold';
-  if (s.includes('wish')) return 'wishlist';
-  if (s.includes('backlog') || s.includes('todo') || s.includes('plan')) return 'backlog';
-  return inferStatusFromFilename(filename);
+
+  if (!s) {
+    const inferred = inferStatusFromFilename(filename);
+    return {
+      status: inferred,
+      completionTier: inferred === 'completed' ? 'finished' : inferred,
+      rawStatus: inferred,
+    };
+  }
+
+  if (s === 'completed' || s === '100%' || s === 'completionist' || s === 'platinum') {
+    return { status: 'completed', completionTier: 'completed', rawStatus: s };
+  }
+  if (s === 'finished' || s === 'beaten' || s === 'done' || s === 'complete') {
+    return { status: 'completed', completionTier: 'finished', rawStatus: s };
+  }
+  if (s.includes('play') || s.includes('progress')) {
+    return { status: 'playing', completionTier: 'playing', rawStatus: s };
+  }
+  if (s.includes('hold') || s.includes('pause') || s.includes('shelved')) {
+    return { status: 'on hold', completionTier: 'on hold', rawStatus: s };
+  }
+  if (s.includes('wish')) {
+    return { status: 'wishlist', completionTier: 'wishlist', rawStatus: s };
+  }
+  return { status: 'backlog', completionTier: 'backlog', rawStatus: s };
 }
 
 function parseHours(raw) {
@@ -97,12 +118,28 @@ function parseHours(raw) {
   return Number.isFinite(num) ? num : 0;
 }
 
+function parseDateToIso(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  const ukMatch = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (ukMatch) {
+    const [, day, month, year] = ukMatch;
+    return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  }
+  return s;
+}
+
 if (!fs.existsSync(INPUT_DIR)) {
-  console.error(`Missing folder: ${INPUT_DIR}\nCreate data-imports/ and drop your 11 CSV files inside.`);
+  console.error(
+    `Missing folder: ${INPUT_DIR}\nCreate data-imports/ and drop your CSV file(s) inside.`
+  );
   process.exit(1);
 }
 
-const csvFiles = fs.readdirSync(INPUT_DIR).filter((f) => f.toLowerCase().endsWith('.csv'));
+const csvFiles = fs
+  .readdirSync(INPUT_DIR)
+  .filter((f) => f.toLowerCase().endsWith('.csv'));
+
 if (csvFiles.length === 0) {
   console.error('No .csv files found in data-imports/.');
   process.exit(1);
@@ -116,20 +153,42 @@ for (const file of csvFiles) {
   const content = fs.readFileSync(fullPath, 'utf8');
   const rows = parseCsv(content);
   const sourceSheet = path.basename(file, path.extname(file));
+  const inferredPlatform = sourceSheet.replace(/^Games\s*-\s*/i, '').trim();
 
   for (const row of rows) {
     const title = pick(row, ['Title', 'Game', 'Name', 'Game Title']);
     if (!title) continue;
 
-    const platform = pick(row, ['Platform', 'System', 'Console', 'Device']) || 'Unspecified';
+    const platform =
+      pick(row, ['Platform', 'System', 'Console', 'Device']) ||
+      inferredPlatform ||
+      'Unspecified';
     const genre = pick(row, ['Genre', 'Category', 'Type']) || '';
-    const status = normalizeStatus(pick(row, ['Status', 'State', 'Progress']), file);
-    const hoursPlayed = parseHours(pick(row, ['Hours', 'Hours Played', 'Playtime', 'Time Played']));
-    const completedDate = pick(row, ['Completed Date', 'Date Completed', 'Date Finished', 'Finished', 'Date']);
+    const { status, completionTier, rawStatus } = parseCompletion(
+      pick(row, ['Status', 'State', 'Progress']),
+      file
+    );
+    const hoursPlayed = parseHours(
+      pick(row, ['Hours', 'Hours Played', 'Playtime', 'Time Played'])
+    );
+    const completedDate = parseDateToIso(
+      pick(row, [
+        'Completed Date',
+        'Competed Date',
+        'Date Completed',
+        'Date Finished',
+        'Finished',
+        'Date',
+      ])
+    );
+    const releaseYearRaw = pick(row, ['Release Year', 'Year']);
+    const releaseYear = releaseYearRaw ? Number(releaseYearRaw) : undefined;
     const hltbMain = pick(row, ['HLTB', 'HLTB Main', 'Main Story', 'Length']);
     const priority = pick(row, ['Priority', 'Tier', 'Rank']);
-    const avgRating = pick(row, ['Rating', 'Score', 'Avg Rating', 'Metacritic']);
+    const ratingRaw = pick(row, ['Rating', 'Score', 'Avg Rating', 'Metacritic']);
+    const rating = ratingRaw !== '' ? Number(ratingRaw) : undefined;
     const top10Raw = pick(row, ['Top 10', 'Top 10 Rank', 'Top10']);
+    const top10Rank = top10Raw !== '' ? Number(top10Raw) || top10Raw : undefined;
     const cover = pick(row, ['Cover', 'Image', 'Cover URL', 'Art']);
 
     allGames.push({
@@ -138,12 +197,17 @@ for (const file of csvFiles) {
       platform,
       genre,
       status,
+      completionTier,
+      rawStatus,
       hoursPlayed,
       ...(completedDate ? { completedDate } : {}),
+      ...(releaseYear && Number.isFinite(releaseYear) ? { releaseYear } : {}),
       ...(hltbMain ? { hltbMain } : {}),
       ...(priority ? { priority } : {}),
-      ...(avgRating ? { avgRating } : {}),
-      ...(top10Raw ? { top10Rank: Number(top10Raw) || top10Raw } : {}),
+      ...(rating !== undefined && Number.isFinite(rating)
+        ? { rating, userRating: rating }
+        : {}),
+      ...(top10Rank !== undefined ? { top10Rank } : {}),
       ...(cover ? { cover } : {}),
       sourceSheet,
     });
