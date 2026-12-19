@@ -1,81 +1,192 @@
-import React from 'react';
-import { Trophy, Sparkles } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Trophy, Sparkles, CheckCircle2, Star } from 'lucide-react';
 
-export default function FinishedBinder({ games, onSelectGame }) {
-  const completedGames = games.filter((g) => g.status === 'completed');
+function isFullCompletion(game) {
+  return (
+    game.completionTier === 'completed' ||
+    String(game.rawStatus || '').toLowerCase() === 'completed'
+  );
+}
 
-  // Pad the binder page so it looks like a 4-column trading card sheet
-  const totalSlots = Math.max(8, Math.ceil(completedGames.length / 4) * 4);
-  const emptySlots = Array.from({ length: totalSlots - completedGames.length });
+function getFoilStyle(game) {
+  if (isFullCompletion(game)) {
+    return {
+      tier: 'completed',
+      label: '100% Mastered',
+      card: 'border-amber-400/70 bg-gradient-to-br from-amber-500/20 via-fuchsia-500/10 to-cyan-400/15 shadow-[0_0_24px_rgba(251,191,36,0.22)]',
+      shimmer:
+        'bg-gradient-to-tr from-transparent via-amber-200/20 to-cyan-200/20',
+      badge:
+        'bg-amber-400/20 text-amber-300 border border-amber-400/50',
+      icon: Sparkles,
+    };
+  }
+
+  return {
+    tier: 'finished',
+    label: 'Finished',
+    card: 'border-cyan-400/45 bg-gradient-to-br from-slate-800/90 via-cardBg to-cyan-950/50 shadow-[0_0_14px_rgba(34,211,238,0.12)]',
+    shimmer:
+      'bg-gradient-to-tr from-transparent via-cyan-300/10 to-transparent',
+    badge:
+      'bg-cyan-500/15 text-cyan-300 border border-cyan-400/40',
+    icon: CheckCircle2,
+  };
+}
+
+export default function FinishedBinder({ games = [], onSelectGame }) {
+  const [foilFilter, setFoilFilter] = useState('all'); // 'all' | 'completed' | 'finished'
+
+  const finishedGames = useMemo(
+    () => games.filter((g) => g.status === 'completed'),
+    [games]
+  );
+
+  const masteredCount = useMemo(
+    () => finishedGames.filter((g) => isFullCompletion(g)).length,
+    [finishedGames]
+  );
+
+  const clearedOnlyCount = finishedGames.length - masteredCount;
+
+  const visibleGames = useMemo(() => {
+    if (foilFilter === 'completed') {
+      return finishedGames.filter((g) => isFullCompletion(g));
+    }
+    if (foilFilter === 'finished') {
+      return finishedGames.filter((g) => !isFullCompletion(g));
+    }
+    return finishedGames;
+  }, [finishedGames, foilFilter]);
 
   return (
     <section className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {/* Header & Foil Filter Pills */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl font-extrabold text-white flex items-center gap-2">
             <Trophy className="w-6 h-6 text-accentGold" />
             Finished Binder
           </h2>
           <p className="text-sm text-gray-400 mt-1">
-            Completed games collected as foil cards. Click any card to view details.
+            Gold-holo foil for 100% achievement completions; cyan-silver foil for main story finishes.
           </p>
         </div>
-        <span className="text-xs font-semibold bg-gray-900 border border-gray-800 px-3 py-1.5 rounded-lg text-accentGold w-fit">
-          {completedGames.length} / {totalSlots} Slots Filled
-        </span>
-      </div>
 
-      {/* Binder Sheet */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 p-6 bg-gray-950 rounded-2xl border border-gray-800">
-        {completedGames.map((game) => (
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={game.id}
             type="button"
-            onClick={() => onSelectGame?.(game)}
-            className="holo-card rounded-xl p-3 text-left flex flex-col justify-between cursor-pointer"
+            onClick={() => setFoilFilter('all')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+              foilFilter === 'all'
+                ? 'bg-accentPurple/25 border-accentCyan text-accentCyan'
+                : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-white'
+            }`}
           >
-            <div>
-              <div className="relative aspect-[3/4] rounded-lg overflow-hidden mb-3 bg-gray-800">
-                <img
-                  src={game.cover}
-                  alt={game.title}
-                  className="w-full h-full object-cover"
-                />
-                {game.foilType && (
-                  <span className="absolute top-2 right-2 bg-accentGold text-gray-950 text-[10px] font-bold px-2 py-0.5 rounded shadow uppercase">
-                    {game.foilType}
-                  </span>
-                )}
-                <span className="absolute bottom-2 left-2 bg-black/75 text-accentCyan text-[10px] font-medium px-2 py-0.5 rounded">
-                  {game.platform}
-                </span>
-              </div>
-
-              <h3 className="text-sm font-bold text-white truncate">{game.title}</h3>
-              <p className="text-xs text-gray-400 truncate mt-0.5">{game.genre}</p>
-            </div>
-
-            <div className="mt-3 pt-2 border-t border-gray-800 flex items-center justify-between text-[11px]">
-              <span className="text-accentGold font-semibold">
-                {game.achievements ? game.achievements.split(' ')[0] : '100%'}
-              </span>
-              <span className="text-gray-400">{game.hoursPlayed}h</span>
-            </div>
+            All ({finishedGames.length})
           </button>
-        ))}
-
-        {/* Empty Binder Pockets */}
-        {emptySlots.map((_, idx) => (
-          <div
-            key={`empty-${idx}`}
-            className="border-2 border-dashed border-gray-800 rounded-xl flex flex-col items-center justify-center p-4 text-center text-gray-600 aspect-[3/4]"
+          <button
+            type="button"
+            onClick={() => setFoilFilter('completed')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+              foilFilter === 'completed'
+                ? 'bg-amber-400/20 border-amber-400 text-amber-300'
+                : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-white'
+            }`}
           >
-            <Sparkles className="w-6 h-6 mb-2 opacity-40" />
-            <span className="text-xs font-medium">Empty Pocket</span>
-          </div>
-        ))}
+            100% Mastered ({masteredCount})
+          </button>
+          <button
+            type="button"
+            onClick={() => setFoilFilter('finished')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+              foilFilter === 'finished'
+                ? 'bg-cyan-500/20 border-cyan-400 text-cyan-300'
+                : 'bg-gray-900 border-gray-800 text-gray-400 hover:text-white'
+            }`}
+          >
+            Finished ({clearedOnlyCount})
+          </button>
+        </div>
       </div>
+
+      {/* Binder Grid */}
+      {visibleGames.length === 0 ? (
+        <div className="bg-cardBg border border-gray-800 rounded-2xl p-8 text-center text-sm text-gray-400">
+          No games in this foil tier yet.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-5">
+          {visibleGames.map((game) => {
+            const foil = getFoilStyle(game);
+            const TierIcon = foil.icon;
+
+            return (
+              <button
+                key={game.id}
+                type="button"
+                onClick={() => onSelectGame?.(game)}
+                className={`group relative overflow-hidden rounded-2xl border p-3.5 text-left transition-all hover:-translate-y-1 cursor-pointer ${foil.card}`}
+              >
+                <div
+                  className={`pointer-events-none absolute inset-0 opacity-80 group-hover:opacity-100 transition-opacity ${foil.shimmer}`}
+                />
+
+                <div className="relative space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${foil.badge}`}
+                    >
+                      <TierIcon className="w-3 h-3" />
+                      {foil.label}
+                    </span>
+                    {game.top10Rank && (
+                      <span className="text-[11px] font-extrabold text-accentGold">
+                        #{game.top10Rank}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="aspect-[16/10] w-full overflow-hidden rounded-xl bg-gray-900 border border-white/10">
+                    {game.cover ? (
+                      <img
+                        src={game.cover}
+                        alt={game.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xs text-gray-500">
+                        No Cover
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1">
+                    <h3 className="text-sm font-bold text-white line-clamp-2 leading-snug">
+                      {game.title}
+                    </h3>
+                    <div className="flex items-center justify-between text-[11px] text-gray-400">
+                      <span>{game.platform}</span>
+                      <span>{game.hoursPlayed ? `${game.hoursPlayed}h` : '—'}</span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between text-[11px] text-gray-400 pt-1 border-t border-white/10">
+                    <span>{game.completedDate || 'No date'}</span>
+                    {game.rating ? (
+                      <span className="inline-flex items-center gap-0.5 text-accentGold font-semibold">
+                        <Star className="w-3 h-3 fill-accentGold" />
+                        {game.rating}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 }
