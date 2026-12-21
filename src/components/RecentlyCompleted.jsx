@@ -1,5 +1,12 @@
-import React, { useMemo, useState } from 'react';
-import { Trophy, Sparkles, CheckCircle2, Star } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  Trophy,
+  Sparkles,
+  CheckCircle2,
+  Star,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 
 function isFullCompletion(game) {
   return (
@@ -44,7 +51,7 @@ function CoverImage({ src, title }) {
       loading="lazy"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="w-full h-full object-contain p-1 transition-transform duration-300 group-hover:scale-[1.04]"
+      className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
     />
   );
 }
@@ -55,6 +62,8 @@ export default function RecentlyCompleted({
   onSelectGame,
   onViewBinder,
 }) {
+  const scrollRef = useRef(null);
+
   const recentGames = useMemo(() => {
     return [...games]
       .filter((g) => g.status === 'completed')
@@ -62,23 +71,51 @@ export default function RecentlyCompleted({
       .slice(0, limit);
   }, [games, limit]);
 
+  const scrollShelf = (direction) => {
+    scrollRef.current?.scrollBy({
+      left: direction * 220,
+      behavior: 'smooth',
+    });
+  };
+
   return (
-    <section className="bg-cardBg border border-gray-800 rounded-2xl p-4 min-w-0">
+    <section className="bg-cardBg border border-gray-800 rounded-2xl p-4 min-w-0 flex flex-col">
       <div className="flex items-center justify-between gap-3 mb-3">
         <h3 className="text-sm font-bold text-white flex items-center gap-2 truncate">
           <Trophy className="w-4 h-4 text-accentGold shrink-0" />
           Recently Completed
         </h3>
 
-        {onViewBinder && (
-          <button
-            type="button"
-            onClick={onViewBinder}
-            className="text-xs font-semibold text-accentCyan hover:underline shrink-0 cursor-pointer"
-          >
-            View binder →
-          </button>
-        )}
+        <div className="flex items-center gap-2 shrink-0">
+          <div className="hidden sm:flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => scrollShelf(-1)}
+              aria-label="Scroll left"
+              className="p-1 rounded-md bg-gray-900 border border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollShelf(1)}
+              aria-label="Scroll right"
+              className="p-1 rounded-md bg-gray-900 border border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 cursor-pointer"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {onViewBinder && (
+            <button
+              type="button"
+              onClick={onViewBinder}
+              className="text-xs font-semibold text-accentCyan hover:underline cursor-pointer"
+            >
+              View binder →
+            </button>
+          )}
+        </div>
       </div>
 
       {recentGames.length === 0 ? (
@@ -86,7 +123,10 @@ export default function RecentlyCompleted({
           No completed games yet.
         </p>
       ) : (
-        <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
+        <div
+          ref={scrollRef}
+          className="shelf-scroll flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory"
+        >
           {recentGames.map((game) => {
             const foil = getFoilStyle(game);
             const TierIcon = foil.icon;
@@ -96,45 +136,43 @@ export default function RecentlyCompleted({
                 key={game.id}
                 type="button"
                 onClick={() => onSelectGame?.(game)}
-                className={`group relative w-36 sm:w-40 shrink-0 snap-start overflow-hidden rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 cursor-pointer ${foil.card}`}
+                className={`group relative w-36 shrink-0 snap-start overflow-hidden rounded-xl border p-2 text-left transition-all hover:-translate-y-0.5 cursor-pointer flex flex-col ${foil.card}`}
               >
-                <div className="relative space-y-2">
-                  <div className="flex items-center justify-between gap-1">
-                    <span
-                      className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${foil.badge}`}
-                    >
-                      <TierIcon className="w-2.5 h-2.5" />
-                      {foil.label}
+                <div className="flex items-center justify-between gap-1 mb-2">
+                  <span
+                    className={`inline-flex items-center gap-0.5 text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full ${foil.badge}`}
+                  >
+                    <TierIcon className="w-2.5 h-2.5" />
+                    {foil.label}
+                  </span>
+                  <span className="text-[9px] font-semibold text-gray-300 truncate">
+                    {game.completedDate ? String(game.completedDate).slice(0, 10) : '—'}
+                  </span>
+                </div>
+
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-lg bg-gray-950/80 border border-white/10 mb-2">
+                  <CoverImage src={game.cover} title={game.title} />
+                </div>
+
+                <div className="space-y-0.5 flex-1">
+                  <h4 className="text-[11px] font-bold text-white line-clamp-2 leading-tight min-h-[1.8rem]">
+                    {game.title}
+                  </h4>
+                  <div className="flex items-center justify-between text-[10px] text-gray-400">
+                    <span className="truncate">{game.platform}</span>
+                    <span className="shrink-0 ml-1">
+                      {game.hoursPlayed ? `${game.hoursPlayed}h` : '—'}
                     </span>
-                    <span className="text-[10px] font-semibold text-gray-300 truncate">
-                      {game.completedDate ? String(game.completedDate).slice(0, 10) : '—'}
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end pt-1 mt-1 border-t border-white/10 min-h-[1.1rem]">
+                  {game.rating ? (
+                    <span className="inline-flex items-center gap-0.5 text-[10px] text-accentGold font-semibold">
+                      <Star className="w-2.5 h-2.5 fill-accentGold" />
+                      {game.rating}
                     </span>
-                  </div>
-
-                  <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-gray-950/90 border border-white/10">
-                    <CoverImage src={game.cover} title={game.title} />
-                  </div>
-
-                  <div className="space-y-0.5">
-                    <h4 className="text-xs font-bold text-white line-clamp-2 leading-tight min-h-[2rem]">
-                      {game.title}
-                    </h4>
-                    <div className="flex items-center justify-between text-[10px] text-gray-400">
-                      <span className="truncate">{game.platform}</span>
-                      <span className="shrink-0 ml-1">
-                        {game.hoursPlayed ? `${game.hoursPlayed}h` : '—'}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-end pt-1 border-t border-white/10 min-h-[1.15rem]">
-                    {game.rating ? (
-                      <span className="inline-flex items-center gap-0.5 text-[10px] text-accentGold font-semibold">
-                        <Star className="w-2.5 h-2.5 fill-accentGold" />
-                        {game.rating}
-                      </span>
-                    ) : null}
-                  </div>
+                  ) : null}
                 </div>
               </button>
             );

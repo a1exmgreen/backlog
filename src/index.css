@@ -52,3 +52,26 @@ body {
   opacity: 0.9;
   transform: translate(20%, 20%) rotate(25deg);
 }
+
+/* Sleek dark scrollbar for horizontal shelves */
+.shelf-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+}
+
+.shelf-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.shelf-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.shelf-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(100, 116, 139, 0.45);
+  border-radius: 9999px;
+}
+
+.shelf-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(34, 211, 238, 0.6);
+}
