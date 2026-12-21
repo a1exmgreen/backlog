@@ -27,6 +27,7 @@ import PlayingAndBacklog from './components/PlayingAndBacklog';
 import SoundtracksHub from './components/SoundtracksHub';
 import StatsAndInsights from './components/StatsAndInsights';
 import Wishlist from './components/Wishlist';
+import RecentlyCompleted from './components/RecentlyCompleted';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
