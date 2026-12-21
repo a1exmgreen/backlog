@@ -27,7 +27,6 @@ import PlayingAndBacklog from './components/PlayingAndBacklog';
 import SoundtracksHub from './components/SoundtracksHub';
 import StatsAndInsights from './components/StatsAndInsights';
 import Wishlist from './components/Wishlist';
-import RecentlyCompleted from './components/RecentlyCompleted';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
@@ -182,7 +181,9 @@ export default function App() {
             </div>
             <div className="text-right">
               <div className="text-xs text-gray-400">Completed Games</div>
-              <div className="text-sm font-bold text-accentCyan">{completedCount} / 154 Games</div>
+              <div className="text-sm font-bold text-accentCyan">
+                {completedCount} / {games.length} Games
+              </div>
             </div>
           </div>
         </header>
