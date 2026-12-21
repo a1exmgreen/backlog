@@ -159,6 +159,7 @@ for (const file of csvFiles) {
     const title = pick(row, ['Title', 'Game', 'Name', 'Game Title']);
     if (!title) continue;
 
+    const developer = pick(row, ['Developer', 'Studio', 'Dev']) || '';
     const platform =
       pick(row, ['Platform', 'System', 'Console', 'Device']) ||
       inferredPlatform ||
@@ -194,6 +195,7 @@ for (const file of csvFiles) {
     allGames.push({
       id: `csv-${idCounter++}`,
       title,
+      ...(developer ? { developer } : {}),
       platform,
       genre,
       status,
