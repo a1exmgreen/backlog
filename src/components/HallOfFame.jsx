@@ -45,10 +45,10 @@ export default function HallOfFame({ games = [], onSelectGame, onViewWrapped }) 
   }
 
   return (
-    <section className="bg-cardBg border border-gray-800 rounded-2xl p-5 mt-6">
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <h3 className="text-base font-bold text-white flex items-center gap-2">
-          <Crown className="w-4 h-4 text-accentGold" />
+    <section className="bg-cardBg border border-gray-800 rounded-2xl p-4 min-w-0">
+      <div className="flex items-center justify-between gap-3 mb-3">
+        <h3 className="text-sm font-bold text-white flex items-center gap-2 truncate">
+          <Crown className="w-4 h-4 text-accentGold shrink-0" />
           Hall of Fame — Yearly #1s
         </h3>
 
@@ -56,26 +56,26 @@ export default function HallOfFame({ games = [], onSelectGame, onViewWrapped }) 
           <button
             type="button"
             onClick={onViewWrapped}
-            className="text-xs font-semibold text-accentCyan hover:underline cursor-pointer"
+            className="text-xs font-semibold text-accentCyan hover:underline shrink-0 cursor-pointer"
           >
             View Wrapped →
           </button>
         )}
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-7 gap-3.5">
+      <div className="flex gap-3 overflow-x-auto pb-2 snap-x snap-mandatory">
         {winners.map((game) => (
           <button
             key={game.id}
             type="button"
             onClick={() => onSelectGame?.(game)}
-            className="group relative overflow-hidden rounded-xl border border-amber-400/65 bg-gradient-to-br from-amber-500/15 via-cardBg to-fuchsia-500/10 p-2.5 text-left transition-all hover:-translate-y-0.5 shadow-[0_0_16px_rgba(251,191,36,0.14)] cursor-pointer"
+            className="group relative w-36 sm:w-40 shrink-0 snap-start overflow-hidden rounded-xl border border-amber-400/65 bg-gradient-to-br from-amber-500/15 via-cardBg to-fuchsia-500/10 p-2.5 text-left transition-all hover:-translate-y-0.5 shadow-[0_0_14px_rgba(251,191,36,0.14)] cursor-pointer"
           >
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-amber-200/15 to-cyan-200/10 opacity-75 group-hover:opacity-100 transition-opacity" />
 
             <div className="relative space-y-2">
               <div className="flex items-center justify-between gap-1">
-                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/50">
+                <span className="inline-flex items-center gap-1 text-[9px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/50">
                   <Crown className="w-2.5 h-2.5" />
                   #1
                 </span>
@@ -100,14 +100,14 @@ export default function HallOfFame({ games = [], onSelectGame, onViewWrapped }) 
                 </div>
               </div>
 
-              {game.rating ? (
-                <div className="flex items-center justify-end pt-1 border-t border-white/10">
+              <div className="flex items-center justify-end pt-1 border-t border-white/10 min-h-[1.15rem]">
+                {game.rating ? (
                   <span className="inline-flex items-center gap-0.5 text-[10px] text-accentGold font-semibold">
                     <Star className="w-2.5 h-2.5 fill-accentGold" />
                     {game.rating}
                   </span>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </div>
           </button>
         ))}
