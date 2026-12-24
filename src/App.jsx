@@ -14,8 +14,9 @@ import {
   NotebookPen,
   X,
 } from 'lucide-react';
-import { mockGames, mockNews } from './data/mockData';
+import { mockNews } from './data/mockData';
 import { importedGames } from './data/importedGames';
+import { backlogGames } from './data/loadBacklogCsv';
 import BacklogWrapped from './components/BacklogWrapped';
 import Dashboard from './components/Dashboard';
 import DiscoverAndPick from './components/DiscoverAndPick';
@@ -51,7 +52,7 @@ const INTEGRATIONS = [
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [games] = useState(importedGames);
+  const [games] = useState([...importedGames, ...backlogGames]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGame, setSelectedGame] = useState(null);
 
