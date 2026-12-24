@@ -15,7 +15,7 @@ import {
   Sparkles,
   Plus,
 } from 'lucide-react';
-import { matchPlayingCsvToGames } from '../utils/playingCsvMatcher';
+import { matchPlayingCsvToGames } from '../utils/PlayingCsvMatcher';
 
 const RAWG_API_KEY = import.meta.env.VITE_RAWG_API_KEY;
 const RAWG_DESC_CACHE_PREFIX = 'rawg_desc_v1:';
