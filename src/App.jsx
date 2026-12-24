@@ -149,7 +149,10 @@ export default function App() {
     : games;
 
   const activePlayingCount = games.filter(
-    (g) => g.status === 'playing' || g.status === 'on-hold'
+    (g) =>
+      g.status === 'playing' ||
+      g.status === 'on-hold' ||
+      g.status === 'up-next'
   ).length;
   const completedCount = games.filter((g) => g.status === 'completed').length;
   const backlogCount = games.filter((g) => g.status === 'backlog').length;
