@@ -179,3 +179,24 @@ export const mockGames = [
     { id: 3, source: 'PC Gamer', title: 'New Steam Client update expands community backlog tagging features', time: '6h ago', url: '#' },
     { id: 4, source: 'Reddit (r/gaming)', title: 'What is your most replayed backlog game of all time? [Discussion]', time: '8h ago', url: '#' }
   ];
+
+  export const latestReleases = [
+    {
+      id: 'rel-1',
+      title: 'Path of Exile 2',
+      date: 'Dec 11, 2026',
+      platforms: 'PC, PS5, Xbox Series',
+    },
+    {
+      id: 'rel-2',
+      title: 'Professor Layton and the New World of Steam',
+      date: 'Dec 10, 2026',
+      platforms: 'Switch, Switch 2, PC, PS5',
+    },
+    {
+      id: 'rel-3',
+      title: 'Warhammer 40,000: Dawn of War IV',
+      date: 'Dec 3, 2026',
+      platforms: 'PC',
+    },
+  ];

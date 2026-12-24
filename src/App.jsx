@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Trophy,
   BookOpen,
@@ -12,11 +12,13 @@ import {
   Sparkles,
   Music,
   NotebookPen,
+  RotateCcw,
   X,
 } from 'lucide-react';
 import { mockNews } from './data/mockData';
 import { importedGames } from './data/importedGames';
 import { backlogGames } from './data/loadBacklogCsv';
+import { playingGames } from './data/loadPlayingCsv';
 import BacklogWrapped from './components/BacklogWrapped';
 import Dashboard from './components/Dashboard';
 import DiscoverAndPick from './components/DiscoverAndPick';
@@ -29,9 +31,11 @@ import SoundtracksHub from './components/SoundtracksHub';
 import StatsAndInsights from './components/StatsAndInsights';
 import Wishlist from './components/Wishlist';
 
+const STORAGE_KEY = 'backlogdex_games_v2';
+
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: BookOpen },
-  { id: 'playing', label: 'Currently Playing', icon: Play },
+  { id: 'playing', label: 'Currently Playing', icon: Play, filterStatus: 'active' },
   { id: 'backlog', label: 'Backlog List', icon: Sliders, filterStatus: 'backlog' },
   { id: 'binder', label: 'Finished Binder', icon: Trophy, filterStatus: 'completed' },
   { id: 'discover', label: 'Discover & Pick', icon: Compass },
@@ -50,17 +54,93 @@ const INTEGRATIONS = [
   { name: 'HowLongToBeat', count: 'Connected' },
 ];
 
+function buildInitialGames() {
+  const seenKeys = new Set();
+  const merged = [];
+
+  for (const game of [...playingGames, ...importedGames, ...backlogGames]) {
+    const key = `${String(game.title || '').trim().toLowerCase()}::${String(
+      game.platform || ''
+    )
+      .trim()
+      .toLowerCase()}`;
+    if (seenKeys.has(key)) continue;
+    seenKeys.add(key);
+    merged.push(game);
+  }
+
+  return merged;
+}
+
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [games] = useState([...importedGames, ...backlogGames]);
+  const [games, setGames] = useState(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // ignore storage read errors
+    }
+    return buildInitialGames();
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedGame, setSelectedGame] = useState(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(games));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [games]);
+
+  const updateGameStatus = (gameId, nextStatus) => {
+    setGames((prev) =>
+      prev.map((game) =>
+        game.id === gameId
+          ? {
+              ...game,
+              status: nextStatus,
+              completedDate:
+                nextStatus === 'completed'
+                  ? game.completedDate || new Date().toISOString().slice(0, 10)
+                  : game.completedDate,
+            }
+          : game
+      )
+    );
+  };
+
+  const bulkSetPlaying = (ids) => {
+    const idSet = new Set(ids);
+    if (idSet.size === 0) return;
+    setGames((prev) =>
+      prev.map((game) =>
+        idSet.has(game.id) ? { ...game, status: 'playing' } : game
+      )
+    );
+  };
+
+  const resetFromSources = () => {
+    const fresh = buildInitialGames();
+    setGames(fresh);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredGames = normalizedQuery
     ? games.filter((game) => {
-        const titleMatch = game.title.toLowerCase().includes(normalizedQuery);
+        const titleMatch = game.title?.toLowerCase().includes(normalizedQuery);
         const platformMatch = game.platform?.toLowerCase().includes(normalizedQuery);
         const genreMatch = game.genre?.toLowerCase().includes(normalizedQuery);
 
@@ -68,11 +148,15 @@ export default function App() {
       })
     : games;
 
+  const activePlayingCount = games.filter(
+    (g) => g.status === 'playing' || g.status === 'on-hold'
+  ).length;
   const completedCount = games.filter((g) => g.status === 'completed').length;
   const backlogCount = games.filter((g) => g.status === 'backlog').length;
   const wishlistCount = games.filter((g) => g.status === 'wishlist').length;
 
   const getCountForTab = (filterStatus) => {
+    if (filterStatus === 'active') return activePlayingCount;
     if (filterStatus === 'completed') return completedCount;
     if (filterStatus === 'backlog') return backlogCount;
     if (filterStatus === 'wishlist') return wishlistCount;
@@ -146,6 +230,15 @@ export default function App() {
               </div>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={resetFromSources}
+            className="w-full mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-gray-900 border border-gray-800 text-gray-400 hover:text-white hover:border-gray-600 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Sync from CSVs
+          </button>
         </div>
       </aside>
 
@@ -212,9 +305,15 @@ export default function App() {
             mode={activeTab}
             games={filteredGames}
             onSelectGame={setSelectedGame}
+            onUpdateGameStatus={updateGameStatus}
+            onBulkSetPlaying={bulkSetPlaying}
           />
         ) : activeTab === 'discover' ? (
-          <DiscoverAndPick games={filteredGames} onSelectGame={setSelectedGame} />
+          <DiscoverAndPick
+            games={filteredGames}
+            onSelectGame={setSelectedGame}
+            onUpdateGameStatus={updateGameStatus}
+          />
         ) : activeTab === 'wishlist' ? (
           <Wishlist games={filteredGames} onSelectGame={setSelectedGame} />
         ) : activeTab === 'stats' ? (
