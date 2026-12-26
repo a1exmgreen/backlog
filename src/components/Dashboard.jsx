@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Trophy, Clock, Layers, Play, Newspaper, Calendar } from 'lucide-react';
+import { Trophy, Clock, Layers, Play, Calendar } from 'lucide-react';
 import JumpBackIn from './JumpBackIn';
 import RecentlyCompleted from './RecentlyCompleted';
 import HallOfFame from './HallOfFame';
 import { latestReleases } from '../data/mockData';
 import { fetchLatestReleases } from '../utils/rawgReleases';
+import LatestNewsTile from './LatestNewsTile';
 
 export default function Dashboard({
   games = [],
-  news = [],
   releases = latestReleases,
   onSelectGame,
   onNavigate,
@@ -139,37 +139,7 @@ export default function Dashboard({
         />
       </div>
 
-      {/* News Feed */}
-      {news.length > 0 && (
-        <section className="bg-cardBg border border-gray-800 rounded-2xl p-5">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
-            <Newspaper className="w-4 h-4 text-accentCyan" />
-            Latest Gaming News
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {news.slice(0, 3).map((item, idx) => (
-              <div
-                key={item.id || idx}
-                className="rounded-xl bg-gray-900/60 border border-gray-800 p-3 space-y-1"
-              >
-                <div className="text-xs font-bold text-white line-clamp-2">
-                  {item.title}
-                </div>
-                {item.date && (
-                  <div className="text-[11px] text-gray-500">{item.date}</div>
-                )}
-                {item.summary && (
-                  <p className="text-xs text-gray-400 line-clamp-2">
-                    {item.summary}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Latest Game Releases — matches News width & height */}
+      {/* Latest Game Releases */}
       {liveReleases.length > 0 && (
         <section className="bg-cardBg border border-gray-800 rounded-2xl p-5">
           <div className="flex items-center justify-between gap-2 mb-3">
@@ -203,6 +173,9 @@ export default function Dashboard({
           </div>
         </section>
       )}
+
+      {/* Latest Gaming News — live RSS feeds (IGN, PC Gamer, Eurogamer) */}
+      <LatestNewsTile limit={6} />
     </div>
   );
 }
