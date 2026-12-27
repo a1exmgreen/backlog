@@ -68,7 +68,7 @@ export default function Dashboard({
       sub: 'Ready to pick',
       icon: Layers,
       accent: 'text-accentPurple',
-      onClick: () => onNavigate?.('backlog'),
+      onClick: () => onNavigate?.('playing'),
     },
     {
       label: 'Completed Games',
@@ -76,7 +76,7 @@ export default function Dashboard({
       sub: `${games.length} total library`,
       icon: Trophy,
       accent: 'text-accentGold',
-      onClick: () => onNavigate?.('binder'),
+      onClick: () => onNavigate?.('finished'),
     },
     {
       label: 'Hours Logged',
@@ -130,7 +130,7 @@ export default function Dashboard({
           games={games}
           limit={10}
           onSelectGame={onSelectGame}
-          onViewBinder={() => onNavigate?.('binder')}
+          onViewBinder={() => onNavigate?.('finished')}
         />
         <HallOfFame
           games={games}
